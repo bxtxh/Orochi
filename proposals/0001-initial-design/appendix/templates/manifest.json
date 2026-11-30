@@ -1,0 +1,37 @@
+{
+  "run_id": "YYYYMMDD-HHMMSS-<git-short-sha>",
+  "experiment": "EXP-00",
+  "protocol_commit": "",
+  "operator": "human | agent:<role>",
+  "started_at": "",
+  "ended_at": "",
+  "hardware": {
+    "device": "",
+    "chip": "",
+    "memory_gb": 0,
+    "os": "",
+    "power_source": "",
+    "power_meter": { "model": "", "sampling_hz": 0, "calibrated": false }
+  },
+  "software": {
+    "runtime": { "name": "", "commit": "", "build_flags": "" },
+    "harness_commit": ""
+  },
+  "model": {
+    "key": "",
+    "source": "",
+    "revision": "",
+    "sha256": "",
+    "quantization": ""
+  },
+  "workload": "",
+  "environment": {
+    "ambient_temp_c": null,
+    "network": "",
+    "other_processes": ""
+  },
+  "deviations_from_protocol": "none",
+  "files": [
+    { "path": "", "sha256": "", "description": "" }
+  ]
+}
