@@ -9,7 +9,7 @@
 | | 問題 | 確度 |
 |---|---|---|
 | A | マイコン級の機材（ESP32）は、LLMの推論の計算資源としては貢献できない | 高い。実験で確定させる |
-| B | 1つのモデルを複数の機材に分割しても、応答は速くならない。分割で得られるのは「1台には載らないモデルが載る」ことだけである | 高い。既存の実測がそろっている |
+| B | 1つのモデルを層で区切って複数の機材に分割しても、応答は速くならない。得られるのは「1台には載らないモデルが載る」ことと、複数の要求を同時にさばく処理量である。層の内部を分割する方式は、極低遅延の直結という限られた条件でだけ速くなる | 高い。既存の実測がそろっている。例外は本文に記す |
 | C | 家庭用の機材での推論は、電気代だけで、同等モデルの市場価格と同水準かそれ以上になる | 中〜高。実測で確かめる |
 | D | 公開されている重みを「保持している」ことの価値は小さい。価値があるのは「すぐ応答できる状態」である | 中。実験で確かめる |
 | E | 独立性に報いる報酬は、独立性を検証できない限り、見せかけの分割で搾取される | 高い。既存の網で繰り返し起きている |
@@ -60,14 +60,14 @@
 
 - 【事実】exoの公式の測定：1台に載るモデル（Llama 3.2 3B）を1、2、3台に分割すると、単一の要求は毎秒49.3、44.4、39.7トークンと遅くなる。複数の要求の合計は49.3、95.7、108.8と増える。exo自身が "If a model fits on a single device, adding more devices will actually decrease single-request performance due to network overhead" と書いている（[exo](https://blog.exolabs.net/day-1/)）。
 - 【事実】Petalsの論文：同じGPU3枚で、1筐体なら毎秒2.46ステップ、ネットワーク越しに分散すると1.71。欧州と北米の14台による実環境では0.83（BLOOM-176B、[arXiv 2312.08361](https://arxiv.org/abs/2312.08361)）。
-- 【二次】Mac Studio 4台での独立の測定：層で分割するllama.cppのRPCでは、1台の毎秒20.4トークンが4台で15.2に下がった。層の内部を分割する方式（テンソル並列）とThunderbolt 5のRDMAを組み合わせると、19.5が31.9に上がった（[Jeff Geerling](https://www.jeffgeerling.com/blog/2025/15-tb-vram-on-mac-studio-rdma-over-thunderbolt-5)）。
-- 【事実】テンソル並列は、遅い回線では逆効果になる。Raspberry Pi 4Bでは4台から8台に増やすと遅くなった（[distributed-llama](https://github.com/b4rtaz/distributed-llama/blob/main/report/report.pdf)）。Wi-Fiでつないだ異種4台では、単独のllama.cppより約77倍遅かったとの第三者の測定がある（[prima.cpp 論文 Table 4](https://arxiv.org/abs/2504.08791)）。
+- 【二次】Mac Studio 4台での独立の測定：層で分割するllama.cppのRPCでは、235B級のモデルで、1台の毎秒20.4トークンが4台で15.2に下がった。671B級のモデルでは、1台の14.8が2台で16.0、4台で14.6だった。層の分割で単一の応答が速くなった例として確認できたのは、この2台の場合だけである（量子化と接続の種類は記事に明記がない）。層の内部を分割する方式（テンソル並列）とThunderbolt 5のRDMAを組み合わせると、235B級で19.5が31.9に上がった（[Jeff Geerling](https://www.jeffgeerling.com/blog/2025/15-tb-vram-on-mac-studio-rdma-over-thunderbolt-5)）。
+- 【事実】テンソル並列は、有線LANでつないだRaspberry Pi 4Bでは4台まで速くなり、8台に増やすと遅くなった（作者の自己計測、[distributed-llama](https://github.com/b4rtaz/distributed-llama/blob/main/report/report.pdf)）。Wi-Fiでつないだ異種4台では、単独のllama.cppより約77倍遅かったとの第三者の測定がある（[prima.cpp 論文 Table 4](https://arxiv.org/abs/2504.08791)）。
 - 【事実】例外は、1台ではメモリが足りずディスクに退避せざるをえない場合である。このときは分割が10倍以上速い（Petals、prima.cpp）。
 - 【事実】llama.cppの公式文書の整理："Pipeline-parallel maximizes batch throughput; tensor-parallel minimizes latency."（[llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md)）
 
 **構想への影響と提案**
 
-- 分割で得られるのは、容量（載らないモデルが載る）と、複数の要求を同時にさばく処理量である。単一の応答の速さではない。
+- 分割で得られるのは、容量（載らないモデルが載る）と、複数の要求を同時にさばく処理量である。単一の応答の速さは、同種の機材を極低遅延で直結してテンソル並列を使う場合を除いて、得られない。
 - 律速するのは帯域ではなく、往復遅延と、1トークンあたりの通信の回数である。インターネット越しに見知らぬ機材どうしで1つのモデルを分割することは、技術的に最も不利な条件になる。
 - 【提案】ネットワークへの参加の単位を「モデル全体を単独で提供できるまとまり」（1台、または家庭内・施設内でつないだ数台）にする。分割はそのまとまりの内部の問題として扱う（[07](./07-architecture.md)）。
 - 【提案】待てる仕事（文書の一括処理、評価、要約）を、対話と並ぶ用途として最初から設計に入れる。遅い機材や不安定な機材が価値を出せるのは、主にこの領域である。
@@ -79,11 +79,11 @@
 | 項目 | 値 | 種別 |
 |---|---|---|
 | 約8Bのオープンモデルの、最安の市場価格（出力100万トークン） | 0.04〜0.08ドル | 【事実】[DeepInfra](https://deepinfra.com/pricing)、[OpenRouter](https://openrouter.ai/api/v1/models) |
-| Mac mini（M4）で約8Bのモデルを動かしたときの速度と電力 | 毎秒約21トークン、約29W | 【事実】[実測の公開値](https://github.com/geerlingguy/ai-benchmarks/issues/2)（32GB機） |
+| Mac mini（M4）で約8Bのモデルを動かしたときの速度と電力 | 毎秒約21トークン、約29W | 【事実】[第三者による実測の公開値](https://github.com/geerlingguy/ai-benchmarks/issues/2)（32GB機。計測器の記載はない） |
 | 上から計算した電気代（出力100万トークン、31円/kWh） | 約12円（約0.076ドル） | 【推測】導出値 |
 | 同、Mac Studio（M1 Max） | 約12〜28円（約0.075〜0.17ドル） | 【推測】電力が50〜115Wと不確か |
 | 4年の定額償却を加えた場合 | 約0.30〜0.52ドル | 【推測】導出値 |
-| データセンターのGPU 1枚（H100）での、同じ約8Bモデルの処理量 | 毎秒約5,800〜11,500トークン | 【事実】[MLPerf](https://www.redhat.com/en/blog/efficient-and-reproducible-llm-inference-red-hat-mlperf-inference-v51-results)、[NVIDIA](https://docs.nvidia.com/nim/benchmarking/llm/1.0.0/performance.html) |
+| データセンターのGPU 1枚（H100）での、同じ約8Bモデルの処理量 | 毎秒約5,800〜11,500トークン | 【事実】[MLPerfへの提出結果](https://www.redhat.com/en/blog/efficient-and-reproducible-llm-inference-red-hat-mlperf-inference-v51-results)、[NVIDIAの文書](https://docs.nvidia.com/nim/benchmarking/llm/1.0.0/performance.html)（いずれも当事者の公表値） |
 | 同等の能力あたりの価格の低下 | 年5〜13倍 | 【事実】[Gundlach ら](https://arxiv.org/abs/2511.23455)、[Epoch AI](https://epoch.ai/publications/the-plunging-price-of-thought) |
 
 - 【推測】Mac miniを1日中動かして生成できるのは約180万トークンで、市場価格では1日あたり0.07〜0.15ドルに相当する。その間の電気代は約22円である。
@@ -137,7 +137,7 @@
   - 国：デジタル庁の「源内」が全府省庁の約18万人に展開され、自治体向けにも無償で公開された（[デジタル庁](https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/cef0122b-0598-47f8-8a48-dc2c57d407c1/3f5556e6/20261127_policies_genai_guideline_01.pdf)）。
   - 自治体：都道府県と指定都市は100%、その他の市区町村は45.6%が導入済み。課題の上位は、正確性、人材、機密性である。導入費用は「0円」という回答が最も多い（[総務省調査](https://www.soumu.go.jp/main_content/001070295.pdf)）。
   - 学校・大学：Gemini for EducationはGoogle Workspace for Educationの全エディションに無償で含まれ、入力は学習に使われないと明示されている（[Google](https://edu.google.com/ai/gemini-for-education/)）。
-- 【事実】公的に運営される集中型のサービスは、小さな体制で成り立っている。ドイツのGWDGは、職員約5名とH100 48基で、160を超える大学に提供していた（2024年時点、[DFN資料](https://www.dfn.de/wp-content/uploads/2024/10/BT81_Forum_Cloud_GWDG_Chat_AI.pdf)）。
+- 【事実】公的に運営される集中型のサービスは、小さな体制で成り立っている。ドイツのGWDGは、職員約5名と、H100を4枚積んだサーバー12台（資料の表記は "12 Server with 4 H100"）で、160を超える大学に提供していた（2024年時点の当事者の資料、[DFN資料](https://www.dfn.de/wp-content/uploads/2024/10/BT81_Forum_Cloud_GWDG_Chat_AI.pdf)）。
 
 **構想への影響**
 
@@ -167,7 +167,7 @@
 | 手薄な層を各サーバーが自発的に選ぶ配置 | Petals、Parallax。参加者が協力的であることが前提 |
 | 異種機材への層の配分 | prima.cpp（ICLR 2026）、Helix（ASPLOS 2025）、EdgeShard |
 | 家庭内の機材をまとめる推論 | exo、llama.cppのRPC機能 |
-| 有志がモデル全体を載せて要求をさばく網と、換金できない優先度クレジット | AI Horde。2026年11月時点で月に約600万件のテキスト要求を処理している |
+| 有志の作業者が要求をさばく網と、換金できない優先度クレジット | AI Horde。各作業者が1つ以上のモデルを読み込み、待ち行列から要求を受け取る（【二次】公式サイトの記述を検索の要約で確認、[AI Horde](https://aihorde.net/contribute/workers)）。2026年11月時点で月に約600万件のテキスト要求を処理している（運営の統計の値） |
 | トークンで供給を集める計算の市場 | 多数。計算の正しさの確認は、主に保護された実行環境の証明か、稼働と性能の確認による |
 
 詳細は [04](./04-prior-work.md)、独自性の評価は [05](./05-originality.md) にまとめた。
