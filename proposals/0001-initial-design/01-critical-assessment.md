@@ -9,7 +9,7 @@
 | | 問題 | 確度 |
 |---|---|---|
 | A | マイコン級の機材（ESP32）は、LLMの推論の計算資源としては貢献できない | 高い。実験で確定させる |
-| B | 1つのモデルを層で区切って複数の機材に分割しても、応答は速くならない。得られるのは「1台には載らないモデルが載る」ことと、複数の要求を同時にさばく処理量である。層の内部を分割する方式は、極低遅延の直結という限られた条件でだけ速くなる | 高い。既存の実測がそろっている。例外は本文に記す |
+| B | 1つのモデルを層で区切って複数の機材に分割しても、応答は速くならない。得られるのは「1台には載らないモデルが載る」ことと、複数の要求を同時にさばく処理量である。層の内部を分割する方式は、極低遅延の接続（有線LANや直結）という限られた条件でだけ速くなる | 高い。既存の実測がそろっている。例外は本文に記す |
 | C | 家庭用の機材での推論は、電気代だけで、同等モデルの市場価格と同水準かそれ以上になる | 中〜高。実測で確かめる |
 | D | 公開されている重みを「保持している」ことの価値は小さい。価値があるのは「すぐ応答できる状態」である | 中。実験で確かめる |
 | E | 独立性に報いる報酬は、独立性を検証できない限り、見せかけの分割で搾取される | 高い。既存の網で繰り返し起きている |
@@ -24,26 +24,26 @@
 
 **確認できた事実**
 
-- 【事実】ESP32-S3の内蔵SRAMは512KBである。N16R8のモジュールは、PSRAM 8MBとフラッシュ16MBを持つ（[Espressif データシート](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)）。
-- 【事実】ESP32-S3の単体で動いたと確認できるのは、TinyStories級の極小モデルだけである。
+- 【事実】ESP32-S3の内蔵SRAMは512KBである。N16R8のモジュールは、PSRAM 8MBとフラッシュ16MBを持つ（[Espressif データシート](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf)、[モジュールのデータシート](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf)）。
+- 【事実】今回の調査で、ESP32-S3の単体で動いたと確認できたのは、TinyStories級の極小モデルだけである。速度はいずれも、作者または測定者の自己計測である。
   - 約26万パラメータのモデルで毎秒19〜33トークン（[esp32-llm](https://github.com/DaveBben/esp32-llm) ほか）。
-  - 格納上2,890万パラメータ（大半はフラッシュ上の埋め込み表で、計算する密な部分は約56万）のモデルで毎秒約10〜23トークン。作者自身が "It will not answer questions, follow instructions, write code, or know facts." と書いている（[esp32-ai](https://github.com/slvDev/esp32-ai)）。
-- 【事実】複数のマイコンにLLMを分散させたとする公開リポジトリは2件見つかった（[7台構成](https://github.com/Low-Zi-Hong/ESP32s3-LLM-Cluster)、[3台構成](https://github.com/wladimiravila/esp32s3-distributed-ai)）。どちらも、測定した生成速度も、意味の通る出力も示していない。7台構成の文書は、学習が不完全で "It will be just spitting out random tokens" と書いている。査読つきの研究（[Bochem ら、DATE 2025](https://arxiv.org/abs/2412.04372)）は、実機ではなくシミュレーターによる。
+  - 格納上2,890万パラメータ（大半はフラッシュ上の埋め込み表で、密なコアは約56万、出力ヘッドは約310万）のモデルで、作者の計測では毎秒約10トークン、第三者が改造した版では約23トークン（[InsiderLLM](https://insiderllm.com/guides/llm-on-microcontroller-esp32-s3/)）。作者自身が "It will not answer questions, follow instructions, write code, or know facts." と書いている（[esp32-ai](https://github.com/slvDev/esp32-ai)）。
+- 【事実】複数のマイコンにLLMを分散させ、実機で動かしたとする公開リポジトリは2件見つかった（[7台構成](https://github.com/Low-Zi-Hong/ESP32s3-LLM-Cluster)、[3台構成](https://github.com/wladimiravila/esp32s3-distributed-ai)）。どちらも、測定した毎秒トークン数を示していない。意味の通る出力の実例も確認できなかった（3台構成のREADMEは "Local inference test confirmed ~30 coherent words" と書くにとどまる）。7台構成の文書は、学習が不完全で "It will be just spitting out random tokens" と書いている。査読つきの研究（[Bochem ら、DATE 2025](https://arxiv.org/abs/2412.04372)）は、実機ではなくシミュレーターによる。
 - 【事実】画像認識モデルを複数のマイコンに分割した査読つきの実験では、通信が支配的だった。ESP32-S3の5台構成で "communication overhead strongly dominates, taking over five times longer than computation time"（[IEEE/ACM SEC 2024](https://par.nsf.gov/servlets/purl/10583988)）。Teensy 4.1では、3台から8台に増やすと総時間が42.97秒から56.89秒に延びた（[arXiv 2605.09357](https://arxiv.org/abs/2605.09357)）。
-- 【事実】既存の分散型の計算網で、参加の下限は家庭用のデスクトップGPUである。スマートフォンやブラウザに支払っている網は帯域の提供に対するもので、AIの計算に対するものではない（[research-notes](./research-notes/decentralized_compute_ai_networks.md)）。
+- 【事実】調べた範囲の分散型の計算網では、GPUの計算に報酬を払う網の参加の下限は、家庭用のデスクトップGPUだった（Render、Akash Homenode、io.netの公式文書）。Nesaは4GBのRAMから参加できるとしているが、実働は独立に確認されていない。スマートフォンを計算に使うAcurastの論文は、要旨にAIの性能の測定値を示していない。【二次】スマートフォンやブラウザに支払っている網として確認できたGrassは、帯域の提供に対して支払っており、AIの計算に対してではない（[research-notes](./research-notes/decentralized_compute_ai_networks.md)）。
 - 【事実】異種機材向けの査読済みスケジューラ（[prima.cpp、ICLR 2026](https://arxiv.org/abs/2504.08791)）は、1層以下しか割り当てられない弱い機材を**除外**する設計で、"more devices do not always result in faster inference" と報告している。
 
 **依頼文にあるAnthropicの研究について**
 
 - 【事実】該当する公式の記事は存在する。Frontier Red Teamによる "AI models may be capable of self-replicating without access to a datacenter"（2026年10月12日、[Anthropic](https://www.anthropic.com/research/self-replicating-ai)）である。
-- 【事実】実証されたのは、Gemma4-26B-A4Bを、**RAM 4GBのAndroid TVボックス15台**（1台約55ドル）にパイプライン分割して、毎秒0.39トークンで動かしたことである。記事は "only one machine is active at a time during each forward pass" と述べている。
-- 【事実】マイコン、ESP32、Raspberry Piへの言及はない。目的は推論の効率化ではなく、AIの自己複製リスクの評価である。査読論文もコードも公開されていない。
-- 【推測】この記事が示すのは、「GB級のメモリを持つ安価な機材を並べれば、大きいモデルが載る。ただし非常に遅い」ことである。メモリが3桁小さいESP32が推論を担える根拠にはならない。
+- 【事実】実証されたのは、Gemma4-26B-A4Bを、**RAM 4GBのAndroid TVボックス15台**（1台約55ドル）にパイプライン分割して、毎秒0.39トークンで動かしたことである（当事者の公表値）。記事は "only one machine is active at a time during each forward pass" と述べている。
+- 【事実】マイコン、ESP32、Raspberry Piへの言及はない。目的は推論の効率化ではなく、AIの自己複製リスクの評価である。記事の中に、論文やコードへのリンクはない（arXivなどを個別には検索していない）。
+- 【推測】この記事が示すのは、「GB級のメモリを持つ安価な機材を並べれば、大きいモデルが載る。ただし非常に遅い」ことである。メモリが2〜4桁小さいESP32（PSRAM 8MBは4GBの約500分の1、内蔵SRAM 512KBは約8,000分の1）が推論を担える根拠にはならない。
 
 **計算による見通し**
 
-- 【推測】実用に使える最小級のモデル（たとえば約8.7億パラメータのQwen3.5-0.8B）は、4ビット量子化で約0.4〜0.5GBになる。ESP32のPSRAM 8MBはその約2%で、1層分の重みすら載らない。
-- 【推測】ESP32-S3のPSRAMの読み出しは実測で約60MB/sとされる（第三者の測定）。計算時間が0だとしても、毎トークン全重みを読む密なモデルなら、1,500万パラメータで毎秒約4トークンが上限になる。
+- 【推測】実用に使える最小級のモデル（たとえば約8.7億パラメータのQwen3.5-0.8B）は、4ビット量子化で約0.4〜0.5GBになる。ESP32のPSRAM 8MBはその約2%で、1層分の重みすら載らない見込みである（層ごとの大きさは確認していない）。
+- 【推測】ESP32-S3のPSRAMの読み出しは実測で約60MB/sとされる（第三者の測定）。計算時間が0だとしても、毎トークン全重みを読む密なモデルなら、8ビット量子化の1,500万パラメータで毎秒約4トークンが上限になる。
 - 【推測】消費電力あたりの演算量でも有利ではない。公開されている実測値から概算すると、モデルの計算量あたりの電力量は、ESP32のほうがMacより1〜2桁大きい。この比はEXP-03で同じ計算を両方で測って確定させる。
 
 **構想への影響と提案**
@@ -58,16 +58,16 @@
 
 **確認できた事実**
 
-- 【事実】exoの公式の測定：1台に載るモデル（Llama 3.2 3B）を1、2、3台に分割すると、単一の要求は毎秒49.3、44.4、39.7トークンと遅くなる。複数の要求の合計は49.3、95.7、108.8と増える。exo自身が "If a model fits on a single device, adding more devices will actually decrease single-request performance due to network overhead" と書いている（[exo](https://blog.exolabs.net/day-1/)）。
-- 【事実】Petalsの論文：同じGPU3枚で、1筐体なら毎秒2.46ステップ、ネットワーク越しに分散すると1.71。欧州と北米の14台による実環境では0.83（BLOOM-176B、[arXiv 2312.08361](https://arxiv.org/abs/2312.08361)）。
-- 【二次】Mac Studio 4台での独立の測定：層で分割するllama.cppのRPCでは、235B級のモデルで、1台の毎秒20.4トークンが4台で15.2に下がった。671B級のモデルでは、1台の14.8が2台で16.0、4台で14.6だった。層の分割で単一の応答が速くなった例として確認できたのは、この2台の場合だけである（量子化と接続の種類は記事に明記がない）。層の内部を分割する方式（テンソル並列）とThunderbolt 5のRDMAを組み合わせると、235B級で19.5が31.9に上がった（[Jeff Geerling](https://www.jeffgeerling.com/blog/2025/15-tb-vram-on-mac-studio-rdma-over-thunderbolt-5)）。
-- 【事実】テンソル並列は、有線LANでつないだRaspberry Pi 4Bでは4台まで速くなり、8台に増やすと遅くなった（作者の自己計測、[distributed-llama](https://github.com/b4rtaz/distributed-llama/blob/main/report/report.pdf)）。Wi-Fiでつないだ異種4台では、単独のllama.cppより約77倍遅かったとの第三者の測定がある（[prima.cpp 論文 Table 4](https://arxiv.org/abs/2504.08791)）。
+- 【事実】exoの公式の測定（当事者の公表値。1.0より前のパイプライン実装で、量子化と接続の種類は記載がない）：1台に載るモデル（Llama 3.2 3B）を1、2、3台に分割すると、単一の要求は毎秒49.3、44.4、39.7トークンと遅くなる。複数の要求の合計は49.3、95.7、108.8と増える。exo自身が "If a model fits on a single device, adding more devices will actually decrease single-request performance due to network overhead" と書いている（[exo](https://blog.exolabs.net/day-1/)）。
+- 【事実】Petalsの論文（著者による計測）：同じGPU3枚で、1筐体なら毎秒2.46ステップ、ネットワーク越しに分散すると1.71（1Gbit/s、往復遅延5ms未満）。欧州と北米の14台による実環境では0.83（BLOOM-176B、[arXiv 2312.08361](https://arxiv.org/abs/2312.08361)）。
+- 【二次】Mac Studio 4台での独立の測定：層で分割するllama.cppのRPCでは、235B級のモデルで、1台の毎秒20.4トークンが4台で15.2に下がった。671B級のモデルでは、1台の14.8が2台で16.0、4台で14.6だった。1台に載るモデルを同種の機材に層で分割して、単一の応答が速くなった例として今回の調査で確認できたのは、この2台の場合だけである（量子化と接続の種類は記事に明記がない）。同じ機材のexoで、層の内部を分割する方式（テンソル並列）とThunderbolt 5のRDMAを組み合わせると、235B級で1台の19.5が4台で31.9に上がった（[Jeff Geerling](https://www.jeffgeerling.com/blog/2025/15-tb-vram-on-mac-studio-rdma-over-thunderbolt-5)）。
+- 【事実】テンソル並列は、有線LANでつないだRaspberry Pi 4Bでは4台まで速くなり、8台に増やすと遅くなった（Llama 2 7B。作者の自己計測、[distributed-llama](https://github.com/b4rtaz/distributed-llama/blob/main/report/report.pdf)）。Wi-Fiでつないだ異種4台では、単独のllama.cppより約77倍遅かったとの第三者の測定がある（Llama 3-8B、[prima.cpp 論文 Table 4](https://arxiv.org/abs/2504.08791)）。
 - 【事実】例外は、1台ではメモリが足りずディスクに退避せざるをえない場合である。このときは分割が10倍以上速い（Petals、prima.cpp）。
 - 【事実】llama.cppの公式文書の整理："Pipeline-parallel maximizes batch throughput; tensor-parallel minimizes latency."（[llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md)）
 
 **構想への影響と提案**
 
-- 分割で得られるのは、容量（載らないモデルが載る）と、複数の要求を同時にさばく処理量である。単一の応答の速さは、同種の機材を極低遅延で直結してテンソル並列を使う場合を除いて、得られない。
+- 分割で得られるのは、容量（載らないモデルが載る）と、複数の要求を同時にさばく処理量である。単一の応答の速さは、確認できた実測の範囲では、同種の機材を極低遅延の回線（有線LANや直結）でつないでテンソル並列を使う場合を除いて、ほぼ得られない。
 - 律速するのは帯域ではなく、往復遅延と、1トークンあたりの通信の回数である。インターネット越しに見知らぬ機材どうしで1つのモデルを分割することは、技術的に最も不利な条件になる。
 - 【提案】ネットワークへの参加の単位を「モデル全体を単独で提供できるまとまり」（1台、または家庭内・施設内でつないだ数台）にする。分割はそのまとまりの内部の問題として扱う（[07](./07-architecture.md)）。
 - 【提案】待てる仕事（文書の一括処理、評価、要約）を、対話と並ぶ用途として最初から設計に入れる。遅い機材や不安定な機材が価値を出せるのは、主にこの領域である。
@@ -78,17 +78,17 @@
 
 | 項目 | 値 | 種別 |
 |---|---|---|
-| 約8Bのオープンモデルの、最安の市場価格（出力100万トークン） | 0.04〜0.08ドル | 【事実】[DeepInfra](https://deepinfra.com/pricing)、[OpenRouter](https://openrouter.ai/api/v1/models) |
-| Mac mini（M4）で約8Bのモデルを動かしたときの速度と電力 | 毎秒約21トークン、約29W | 【事実】[第三者による実測の公開値](https://github.com/geerlingguy/ai-benchmarks/issues/2)（32GB機。計測器の記載はない） |
-| 上から計算した電気代（出力100万トークン、31円/kWh） | 約12円（約0.076ドル） | 【推測】導出値 |
-| 同、Mac Studio（M1 Max） | 約12〜28円（約0.075〜0.17ドル） | 【推測】電力が50〜115Wと不確か |
-| 4年の定額償却を加えた場合 | 約0.30〜0.52ドル | 【推測】導出値 |
-| データセンターのGPU 1枚（H100）での、同じ約8Bモデルの処理量 | 毎秒約5,800〜11,500トークン | 【事実】[MLPerfへの提出結果](https://www.redhat.com/en/blog/efficient-and-reproducible-llm-inference-red-hat-mlperf-inference-v51-results)、[NVIDIAの文書](https://docs.nvidia.com/nim/benchmarking/llm/1.0.0/performance.html)（いずれも当事者の公表値） |
-| 同等の能力あたりの価格の低下 | 年5〜13倍 | 【事実】[Gundlach ら](https://arxiv.org/abs/2511.23455)、[Epoch AI](https://epoch.ai/publications/the-plunging-price-of-thought) |
+| 約8Bのオープンモデルの、最安の市場価格（出力100万トークン） | 0.04〜0.08ドル | 【事実】[DeepInfra](https://deepinfra.com/pricing)、[OpenRouter](https://openrouter.ai/api/v1/models)（調べた提供元の範囲での最安。OpenRouterはモデル単位の表示価格） |
+| Mac mini（M4）で約8Bのモデルを動かしたときの速度と電力 | 毎秒約21トークン、推論中のピークで約29W | 【事実】[第三者による実測の公開値](https://github.com/geerlingguy/ai-benchmarks/issues/2)（32GB機。計測器の記載はない） |
+| 上から計算した電気代（出力100万トークン、31円/kWh） | 約12円（約0.076ドル） | 【推測】導出値。ピークの電力が続くとみなし、1ドル159.54円で換算 |
+| 同、Mac Studio（M1 Max） | 約12〜28円（約0.075〜0.17ドル） | 【推測】導出値。速度は利用者投稿の集計値（毎秒約36トークン）。電力は速度と同時に測った資料がなく、50〜115Wと不確か |
+| 4年の定額償却を加えた場合 | 約0.30〜0.52ドル | 【推測】導出値。稼働率100%の場合で、Mac miniが約0.30ドル、Mac Studioが約0.42〜0.52ドル。稼働率が下がれば増える |
+| データセンターのGPU 1枚（H100）での、同じ約8Bモデルの処理量 | 毎秒約5,800〜11,500トークン | 【事実】[MLPerfへの提出結果](https://www.redhat.com/en/blog/efficient-and-reproducible-llm-inference-red-hat-mlperf-inference-v51-results)、[NVIDIAの文書](https://docs.nvidia.com/nim/benchmarking/llm/1.0.0/performance.html)（いずれも当事者の公表値。多数の要求を同時に処理したときの合計で、NVIDIAの値は同時250接続） |
+| 同等の能力あたりの価格の低下 | 年5〜13倍 | 【事実】[Gundlach ら](https://arxiv.org/abs/2511.23455)（年5〜10倍）、[Epoch AI](https://epoch.ai/publications/the-plunging-price-of-thought)（年約13倍）。いずれも著者による推計 |
 
 - 【推測】Mac miniを1日中動かして生成できるのは約180万トークンで、市場価格では1日あたり0.07〜0.15ドルに相当する。その間の電気代は約22円である。
-- 【事実】トークンで供給を集めている既存の網でも、顧客からの収入は発行量の一部にとどまる。Bittensorの24のサブネットで発行額の9〜12%（二次情報）、Akashの2026年第1四半期の利用料収入は約25万ドル（二次情報）。
-- 【事実】トークンを持たない貸し借りの市場（Vast.ai、RunPod）の価格は、トークンを持つ網（Akash）と同等かそれ以下である。安さはトークンの効果ではない。
+- 【二次】トークンで供給を集めている既存の網でも、確認できた範囲では、顧客からの収入は発行額の一部にとどまる。Bittensorでは、24のサブネットの顧客収入が発行額の9〜12%と集計されている（2026年9月の第三者の集計）。Akashの2026年第1四半期の利用料収入は約25万ドルである（Messariの値を引いた報道）。
+- 【二次】H100の1時間あたりの表示価格では、トークンを持たない貸し借りの市場（Vast.ai 約1.73ドルから、RunPod 1.99〜2.89ドル）は、トークンを持つ網（Akash 約2.73ドル）と同等かそれ以下である（[Akashによる集計](https://akash.network/the-bid/h100-rental-price-2026-cost-per-hour/)。構成は同等でない）。【推測】この範囲では、安さをトークン固有の効果とは言えない。
 
 **構想への影響**
 
@@ -99,12 +99,12 @@
 **留保**
 
 - 上の電気代は、公開されている他人の実測値からの導出であり、手元の機材では測っていない。EXP-01で測る。
-- すでに常時動かしている機械なら、費用は待機時との差だけになる（約1〜2割下がる）。参加者が機材の費用を勘定に入れないことも多い。
+- すでに常時動かしている機械なら、費用は待機時との差だけになる（約1〜2割下がる）。【推測】参加者が機材の費用を勘定に入れないこともありうる。
 
 ### D. 「保持している」ことの価値は小さい
 
-- 【事実】公開モデルの重みは配布サイトにあり、誰でも取り直せる。内容はハッシュで検証できる。
-- 【事実】既存の実装で、故障時の復旧とは「読み込み済みの処理能力を別の場所に用意すること」である。Petalsは、利用者側が過去の入力を保持しておき、代わりのサーバーに送り直す。exoは、機材が離脱すると進行中の対話を終了し、30秒の猶予のあとで再配置する。
+- 【推測】公開モデルの重みは配布サイト（Hugging Faceなど）にあり、配布元が使える限り取り直せる（承認制のモデルもある）。内容はハッシュで照合できると考えられるが、今回の調査では個別に確認していない。
+- 【事実】調べた既存の実装（Petals、exo）で、故障時の復旧とは「読み込み済みの処理能力を別の場所に用意すること」である。Petalsは、利用者側が過去の入力を保持しておき、代わりのサーバーに送り直す。exoは、機材が離脱すると進行中の対話を終了し、30秒の猶予のあとで再配置する。
 - 【推測】復旧時間を決めるのは、ディスク上に複製があるかどうかより、メモリに読み込んだ状態で待機している機材があるかどうかである。EXP-06で測る。
 - 【推測】ネットワーク内に重みを保持することの価値は、外部の配布元が使えなくなったときの保険にある。普段の価値は小さく、費用も小さい（ディスクは安い）。
 
@@ -116,8 +116,8 @@
 
 ### E. 独立性に報いる報酬は、検証できなければ搾取される
 
-- 【事実】io.netでは2024年4月、報酬を目当てに約180万台の偽のGPUが接続を試みたと報じられた（[The Block](https://www.theblock.co/post/291315/solana-based-depin-io-net-ceo-claims-network-was-attacked-in-detailed-postmortem)、二次情報）。
-- 【事実】Bittensorのチェーン上のデータを分析した研究は、報酬が "overwhelmingly driven by stake" で、品質と報酬が整合していないと報告している（[arXiv 2507.02951](https://arxiv.org/abs/2507.02951)）。配分の規則は16か月で3回作り直された（二次情報）。
+- 【二次】io.netでは2024年4月、報酬を目当てに約180万台の偽のGPUが接続を試みたと報じられた（[The Block](https://www.theblock.co/post/291315/solana-based-depin-io-net-ceo-claims-network-was-attacked-in-detailed-postmortem)）。
+- 【事実】Bittensorのチェーン上のデータを分析した研究は、報酬が "overwhelmingly driven by stake" で、品質と報酬が整合していないと報告している（[arXiv 2507.02951](https://arxiv.org/abs/2507.02951)）。【二次】配分の規則は、2025年2月から2026年6月までの16か月に3つの方式が使われた。
 - 【推測】依頼文の方針「同じ建物、電源、回線に依存する端末は満額評価しない」は、裏返せば「別の場所にあるように見せれば報酬が増える」である。1台の機械を、独立した複数の小さなノードに見せかける動機が生じる。
 - 【推測】抜き打ちで同時に負荷をかければ、「能力」の水増しは見破れる。1台は1台分しか同時に処理できないからである。しかし「独立して故障する」ことは、実際に故障が起きるまで確かめようがない。
 
@@ -129,15 +129,15 @@
 
 ### F. 他人の機材で推論すれば、持ち主は入力を見られる
 
-- 【事実】Petalsの論文は、最初の層を持つサーバーが入力を復元できることを認め、信頼できるサーバーに限るか、閉じた群れを使うことを勧めている。AI Hordeのプライバシー方針は "Your Prompts are sent to the various workers of this service" と明記している。
+- 【事実】Petalsの論文は、最初の層を持つサーバーが入力を復元できることを認め、信頼できるサーバーに限るか、閉じた群れを使うことを勧めている（[arXiv 2312.08361](https://arxiv.org/abs/2312.08361)）。AI Hordeのプライバシー方針は "Your Prompts are sent to the various workers of this service" と明記している（[AI Horde](https://aihorde.net/api/v2/documents/privacy?format=markdown)）。
 - 【事実】日本の公共機関の要件。
   - 自治体：画一的な約款への同意だけで使えるクラウドサービスでは、機密性2以上の情報を扱えない（[総務省ガイドブック](https://www.soumu.go.jp/main_content/001069305.pdf)）。
   - 学校：個別の契約などで対策された環境を除き、成績などの重要な情報を入力しない（[文部科学省ガイドライン Ver.2.0](https://www.mext.go.jp/content/20241226-mxt_shuukyo02-000030823_001.pdf)）。
 - 【事実】公共機関には、すでに別の選択肢が入っている。
-  - 国：デジタル庁の「源内」が全府省庁の約18万人に展開され、自治体向けにも無償で公開された（[デジタル庁](https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/cef0122b-0598-47f8-8a48-dc2c57d407c1/3f5556e6/20261127_policies_genai_guideline_01.pdf)）。
-  - 自治体：都道府県と指定都市は100%、その他の市区町村は45.6%が導入済み。課題の上位は、正確性、人材、機密性である。導入費用は「0円」という回答が最も多い（[総務省調査](https://www.soumu.go.jp/main_content/001070295.pdf)）。
+  - 国：デジタル庁の「源内」は、全府省庁の約18万人を対象に、大規模実証として展開されている（2026年5月〜2027年3月）。ソースコードは2026年4月に無償で公開され、自治体でも使えるが、クラウドやAIの利用料は別にかかる（[デジタル庁](https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/cef0122b-0598-47f8-8a48-dc2c57d407c1/3f5556e6/20261127_policies_genai_guideline_01.pdf)）。
+  - 自治体：都道府県と指定都市は100%、その他の市区町村は45.6%が導入済み（2025年10月末時点）。課題の上位は、正確性、人材、機密性である。導入費用は「0円」という回答が最も多い（[総務省調査](https://www.soumu.go.jp/main_content/001070295.pdf)）。
   - 学校・大学：Gemini for EducationはGoogle Workspace for Educationの全エディションに無償で含まれ、入力は学習に使われないと明示されている（[Google](https://edu.google.com/ai/gemini-for-education/)）。
-- 【事実】公的に運営される集中型のサービスは、小さな体制で成り立っている。ドイツのGWDGは、職員約5名と、H100を4枚積んだサーバー12台（資料の表記は "12 Server with 4 H100"）で、160を超える大学に提供していた（2024年時点の当事者の資料、[DFN資料](https://www.dfn.de/wp-content/uploads/2024/10/BT81_Forum_Cloud_GWDG_Chat_AI.pdf)）。
+- 【事実】公的に運営される集中型のサービスには、小さな体制で成り立っている例がある。ドイツのGWDGは、職員約5名と、H100を4枚積んだサーバー12台（資料の表記は "12 Server with 4 H100"）で、160を超える大学に提供していた（2024年時点の当事者の資料、[DFN資料](https://www.dfn.de/wp-content/uploads/2024/10/BT81_Forum_Cloud_GWDG_Chat_AI.pdf)）。
 
 **構想への影響**
 
@@ -149,7 +149,7 @@
 
 - 【事実】上のAnthropicの記事は、安価な機材に分散した推論を、**リスク**として評価している。現時点では "We don't yet have a full rogue replicator." としている。
 - 【推測】本構想は、人が同意して自分の機材を提供し、人が運用するものであり、記事が想定する事態とは違う。それでも、「広く分散した安価な機材の上で、単一の主体が止められないAIを動かす」という性質は技術的に重なる。対外的に説明を求められる場面が出てくる。
-- 【事実】日本の判例は、適法にも違法にも使える技術の提供者の責任を限定している。ただし、違法な利用が例外的でない状況を認識しながら提供を続ければ、責任を問われうる（[Winny事件 最高裁決定](https://www.courts.go.jp/hanrei/81846/detail2/index.html)）。
+- 【事実】日本の最高裁は、適法にも違法にも使える技術の提供者について、幇助の責任を限定している。ただし、例外的とはいえない範囲の者が違法に使う蓋然性が高いことを認識、認容しながら提供すれば、責任を問われうる（[Winny事件 最高裁決定](https://www.courts.go.jp/hanrei/81846/detail2/index.html)）。
 
 **提案**
 
