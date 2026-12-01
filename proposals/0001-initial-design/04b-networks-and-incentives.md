@@ -2,7 +2,7 @@
 
 > ラベルの意味は [README](./README.md#ラベルの凡例) を参照。出典の確認状態は、調査メモ [計算とAIの網](./research-notes/decentralized_compute_ai_networks.md) と [冗長性と報酬設計](./research-notes/redundancy_valuation_and_incentives.md) にある。日付のないページは2026年11月30日に閲覧した。暗号資産の価格は扱わない。
 >
-> 本書で単に「トークン」と書くときは暗号資産トークンを指し、言語モデルの処理単位は「LLMトークン」と書く。〔主張〕は当事者の自己申告で、独立の裏づけがないことを示す。各表の「共通点」「相違点」「再利用できる技術」「新たに研究する必要のある領域」の4行は、事実ではなく、作成者の評価である。
+> 本書では、言語モデルの処理単位を「LLMトークン」と書き、暗号資産は「暗号資産トークン」または「譲渡できるトークン」と書く。裸の「トークン」で暗号資産を指さない。〔主張〕は当事者の自己申告で、独立の裏づけがないことを示す。各表の「共通点」「相違点」「再利用できる技術」「新たに研究する必要のある領域」の4行は、事実ではなく、作成者の評価である。
 
 ## 4b.0 要約
 
@@ -12,7 +12,7 @@
 4. 理論上、身元の分割と結託の両方に耐える配分は「貢献に比例し、係数は総量だけで決まる」形に限られる（Chenらの公理のもとで、貢献が1種類の量である場合の結果。4b.6.2）。シャープレイ値は複製で取り分が増える。独立性や多様性への上乗せは、この制約の外にある。
 5. 【推測】再利用できるのは個々の部品（正規化つきのクレジット、同一ネットワークの束ね、総量に対する逓減、同時故障への加重）である。推論の処理能力の冗長性を限界貢献で価値づけた例は、調査メモの範囲では見当たらない。
 
-## 4b.1 トークンで供給を集める計算とAIの網
+## 4b.1 暗号資産トークンで供給を集める計算とAIの網
 
 出典について、先に3点を断っておく。
 
@@ -27,9 +27,9 @@
 | 解決しようとしている問題 | 信頼できない供給者に機械学習の計算を任せたときに、結果を確かめること。【事実】現在本番で動いているのは、AIが決済する予測市場のDelphiである（[testnet overview](https://docs.gensyn.ai/testnet/overview.md)） |
 | 技術的なアーキテクチャ | 【事実】Verde：複数の供給者に委任し、結果が食い違った箇所だけを仲裁する。"with a guarantee of obtaining the correct result if at least one of them is honest"。RepOpsが浮動小数点の演算順序を固定し、機種が違ってもビット単位で再現する（[arXiv 2502.19405](https://arxiv.org/abs/2502.19405)、2025-02-26）。【事実】現行の文書の作業単位はREE（同じモデルと入力から同じ出力を得て、receiptを発行する）である。receiptが保証するのは "reproducibility of computation, not the correctness of inputs" で、重みや実行した機械は証明しない（[receipts](https://docs.gensyn.ai/tech/ree/receipts.md)） |
 | 実証されている性能（条件つき） | 【事実】Verdeの追加費用は "practical" としか書かれていない〔主張〕。【二次】testnetで230,000+ model trainings、Delphiに87,000+ traders〔主張〕（[Binance Research](https://www.binance.com/research/projects/aigensyn)、2026-05-26）。【事実】別の公式リリースは "2,000,000+ AI models trained"、"165,000+ users" としており〔主張〕、数が合わない（[Gensyn Foundation](https://www.aap.com.au/aapreleases/cision20251215en47107)、2025-12-15）。独立の測定は【不明】 |
-| 経済モデル | 【二次】mainnetは2026-04-22、トークンの発行は2026-04-29。供給は100億で固定（"no inflation"）、発行時の流通は13.08%。"No pure airdrop"（public sale 3%、testnet rewards 2%）。収入の記載はない（Binance Research）。【事実】販売はEnglish auction（供給の3%）で、testnetの参加度に応じて2%の枠からbonusが出る（Gensyn Foundation）。担保、没収、買い戻しの仕組みは【不明】 |
+| 経済モデル | 【二次】mainnetは2026-04-22、暗号資産トークンの発行は2026-04-29。供給は100億で固定（"no inflation"）、発行時の流通は13.08%。"No pure airdrop"（public sale 3%、testnet rewards 2%）。収入の記載はない（Binance Research）。【事実】販売はEnglish auction（供給の3%）で、testnetの参加度に応じて2%の枠からbonusが出る（Gensyn Foundation）。担保、没収、買い戻しの仕組みは【不明】 |
 | 本プロジェクトとの共通点 | 【推測】異種の機材をまたいで計算結果を照合する問題（RQ9）を扱っている |
-| 本プロジェクトとの相違点 | 【推測】対象は学習と検証つきの実行で、推論サービスの冗長性や貢献の価値づけは扱っていない。トークンは発行済みである |
+| 本プロジェクトとの相違点 | 【推測】対象は学習と検証つきの実行で、推論サービスの冗長性や貢献の価値づけは扱っていない。暗号資産トークンは発行済みである |
 | 再利用できる技術 | 【提案】演算順序を固定して機種間で一致させる考え方は、H-902（整数演算の一致）の比較対象になる。食い違った箇所だけを仲裁する手順は、照合の費用を下げる候補である |
 | 本プロジェクトが新たに研究する必要のある領域 | 【推測】Verdeが本番の報酬に使われている証拠は見つからなかった。担保を取らない網で、再計算による照合が抑止として成り立つか（H-901）は、自分で調べる必要がある |
 | 保守状況とライセンス | 【事実】RL Swarmは停止中（"No official swarms are running at this time"）、BlockAssistとCodeAssistは終了した。文書の索引に、Verde、担保、没収、ノード要件のページはない（[索引](https://docs.gensyn.ai/llms.txt)）。ライセンスは【不明】 |
@@ -41,12 +41,12 @@
 | 解決しようとしている問題 | 作業の内容をサブネットごとに定義させ、1つの発行をサブネットと参加者に配分すること。Chutes（SN64）はサーバーレスの推論、Targon（SN4）は秘匿計算を提供する |
 | 技術的なアーキテクチャ | 【事実】Yuma Consensusは、担保で重みづけた中央値（kappa≈0.5）を超える評価を切り捨て、bonds（移動平均）で検証者への配当を決める。評価を付けられるのは、担保の重みの上位128だけである（[docs](https://www.bittensor.com/docs/concepts/emissions)）。【事実】Chutes："The chutes network is now TEE-exclusive"。GPUの作業者はIntel TDXの秘匿VMが必須で、以前の検証方式（GraVal）は廃止された。bare metalと固定IPが必須で、RunpodやVastは使えない。GPUはa10、t4から8×H100まで（[chutes-miner README](https://raw.githubusercontent.com/chutesai/chutes-miner/main/README.md)）。【二次】Targon：Intel TDXとNVIDIA Confidential Computingを使う。証明を担うTVMの層は非公開である（[OYM](https://ownyourmind.pages.dev/tokenomics/targon-bittensor-confidential-compute/)、2026-04-10、更新2026-10-06） |
 | 実証されている性能（条件つき） | 【事実】64のサブネットのチェーン上のデータを分析した独立の研究は、報酬が "overwhelmingly driven by stake" で、品質と報酬が整合せず、担保と報酬の集中が顕著だと報告している（[arXiv 2507.02951](https://arxiv.org/abs/2507.02951)、2025-06-29）。【事実】Targonの設計論文は、abstractに実験結果がない（[arXiv 2607.21865](https://arxiv.org/abs/2607.21865)）。【二次】Chutesの補助なしの原価はLLMトークン100万あたり約1.41ドルで、市場は0.18〜0.88ドル（[Pine Analytics](https://pineanalytics.substack.com/p/the-bear-case-for-bittensor-tao)、2026-03-23）。推論の速度や稼働率の独立の測定は【不明】 |
-| 経済モデル | TAOの上限は2,100万（調査メモの見出しにある記載で、出典の箇所は示されていない）。【事実】初回の半減（2025-12）のあとは0.5 TAO/block（約3,600 TAO/日）。サブネットのトークンは、所有者18%、供給者（miner）41%、検証者と担保の提供者41%に配る。サブネット間の配分は、価格の移動平均の比に (1 − MinerBurned) を掛け、32番目の取り分を中点とする関門を通す（docs）。Chutesの報酬は、7日間の計算時間の合計と、初回提供のbountyで決まる（README）。【二次】配分の規則は2025-02〜2026-06の16か月で3方式を経た。2番目のTaoflow（資金の純流入の移動平均、2025-11）は、自分のサブネットを買って上乗せを得てから売り、別の自分のサブネットへ回る裁定を許したと説明されている（[FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)、2026-05-13。[TAO Daily](https://taodaily.io/taoflow-is-gone-as-bittensor-ships-its-biggest-emission-mechanism-overhaul-yet/)、2026-06-23）。【二次】128のサブネットのうち67が、供給者向けの報酬の99%以上を焼却している（2026-04-16）。TAOの約70%が担保に入っている（FalconX）。顧客からの収入との比は4b.7(b) |
+| 経済モデル | TAOの上限は2,100万（調査メモの見出しにある記載で、出典の箇所は示されていない）。【事実】初回の半減（2025-12）のあとは0.5 TAO/block（約3,600 TAO/日）。サブネットの暗号資産トークンは、所有者18%、供給者（miner）41%、検証者と担保の提供者41%に配る。サブネット間の配分は、価格の移動平均の比に (1 − MinerBurned) を掛け、32番目の取り分を中点とする関門を通す（docs）。Chutesの報酬は、7日間の計算時間の合計と、初回提供のbountyで決まる（README）。【二次】配分の規則は2025-02〜2026-06の16か月で3方式を経た。2番目のTaoflow（資金の純流入の移動平均、2025-11）は、自分のサブネットを買って上乗せを得てから売り、別の自分のサブネットへ回る裁定を許したと説明されている（[FalconX](https://www.falconx.io/newsroom/state-of-bittensor-subnet-adoption-trends-network-mechanics-and-covenants-departure)、2026-05-13。[TAO Daily](https://taodaily.io/taoflow-is-gone-as-bittensor-ships-its-biggest-emission-mechanism-overhaul-yet/)、2026-06-23）。【二次】128のサブネットのうち67が、供給者向けの報酬の99%以上を焼却している（2026-04-16）。TAOの約70%が担保に入っている（FalconX）。顧客からの収入との比は4b.7(b) |
 | 本プロジェクトとの共通点 | 【推測】異質な仕事への貢献を、1つの発行から配分しようとしている |
 | 本プロジェクトとの相違点 | 【推測】配分は、検証者の採点と、担保や価格で決まる。本プロジェクトは測定した限界貢献で決めようとしている。Chutesは1台（1つのTEE）でモデル全体を動かす（Targonの実行の単位は、調査メモに記載がない）。ChutesのようにTEE、bare metal、固定IPを必須にする設計は、家庭の機材の多くを対象から外す |
 | 再利用できる技術 | 【提案】規則そのものより、失敗の記録が参考になる。担保で重みづけた採点は品質から離れたと報告され、資金の純流入に連動する配分は自己売買による裁定を許したと説明されている（後者は二次情報） |
 | 本プロジェクトが新たに研究する必要のある領域 | 【推測】主観的な採点にも価格にも頼らない配分（RQ4）。配分の規則が操作されないかを、運用の前に確かめる手順（EXP-08b） |
-| 保守状況とライセンス | 稼働中。【二次】2026-04-09、72Bのモデルの分散事前学習を行っていたCovenant AIが離脱した。"decentralization theatre" と批判し、3人の多重署名による実効支配と、発行の停止を主張した。共同創業者は "I do not have the ability to suspend emissions" と否定したが、当該サブネットのトークンの売却は認めた（[The Block](https://www.theblock.co/post/396959)、[The Block](https://theblock.co/post/397028/bittensor-co-founder-denies-suspending-subnet-emissions-after-covenant-ai-exit)）。【二次】稼働中のチェーンに評議や投票の機関はなく、特権操作は単一の管理者鍵による（[OYM](https://buttondown.com/ownyourmind/archive/whose-hard-cap-is-actually-in-the-code/)、2026-08-19）。ライセンスは【不明】 |
+| 保守状況とライセンス | 稼働中。【二次】2026-04-09、72Bのモデルの分散事前学習を行っていたCovenant AIが離脱した。"decentralization theatre" と批判し、3人の多重署名による実効支配と、発行の停止を主張した。共同創業者は "I do not have the ability to suspend emissions" と否定したが、当該サブネットの暗号資産トークンの売却は認めた（[The Block](https://www.theblock.co/post/396959)、[The Block](https://theblock.co/post/397028/bittensor-co-founder-denies-suspending-subnet-emissions-after-covenant-ai-exit)）。【二次】稼働中のチェーンに評議や投票の機関はなく、特権操作は単一の管理者鍵による（[OYM](https://buttondown.com/ownyourmind/archive/whose-hard-cap-is-actually-in-the-code/)、2026-08-19）。ライセンスは【不明】 |
 
 ### Akash
 
@@ -59,7 +59,7 @@
 | 本プロジェクトとの共通点 | 【推測】家庭のGPUを供給に入れようとしている。需要側の単位を、譲渡できない安定した単位にしている |
 | 本プロジェクトとの相違点 | 【推測】時間貸しであり、冗長性や貢献の価値づけはない。値付けは市場に委ねている |
 | 再利用できる技術 | 【提案】需要側の単位と供給側の報酬を分ける構造。発行を止める閾値を仕様に書いておく書き方 |
-| 本プロジェクトが新たに研究する必要のある領域 | 【推測】トークンを持たない場合に、同じ分離が成り立つか（H-602）。市場の値付けに委ねる方式は、RQ4の対立する方式にあたる |
+| 本プロジェクトが新たに研究する必要のある領域 | 【推測】暗号資産トークンを持たない場合に、同じ分離が成り立つか（H-602）。市場の値付けに委ねる方式は、RQ4の対立する方式にあたる |
 | 保守状況とライセンス | 【事実】AEP-76は2026-03-23にFinal。testnetで、警告を飛ばして停止に入る不具合を修正した（[Akash blog](https://akash.network/blog/what-burn-mint-equilibrium-means-for-akash/)、2026-03-18）。【二次】Homenodeは2026-08-11に公開ベータ（OYM）。2026年第2〜第3四半期のデータ、供給者側の担保の要件、ライセンスは【不明】 |
 
 ### Render（Saladを含む）
@@ -83,9 +83,9 @@
 | 解決しようとしている問題 | GPUとクラスタの時間貸し | GPUコンテナの貸し出し | 仮想マシン上の計算の市場 | モデルを分割して異種のノードに配る推論 |
 | 技術的なアーキテクチャ | 【事実】毎時のProof-of-Work（1時間に最大15分）で、実機かどうか、申告どおりの性能とVRAMかを確かめる。失敗すると "Not Block Reward Ready" になる（[docs](https://io.net/docs/guides/workers/proof-of-work)） | 【事実】Checkerが、生存（毎分）、品質（毎分）、容量（日次）を検査する（[checker](https://docs.aethir.com/checker-guide/what-is-the-checker-node/how-do-checker-nodes-work)） | 【事実】供給者がCPU時間あたりの値段を付ける。Linux x86-64と入れ子の仮想化が必要で、ARMとmacOSは使えない。選定は評判と価格などによる。結果の検証の記載はない（[provider FAQ](https://docs.golem.network/docs/providers/provider-faq)） | 【事実】BSNSでモデルを分割して異種のノードに配り、TEEを併用する。家庭用の機材が対象（[arXiv 2407.19775](https://arxiv.org/abs/2407.19775)、2024-07-29、査読は不明）。最低要件は多コアCPU、RAM 4GB、50GB（[docs](https://docs.nesa.ai/nesa/run-a-nesa-node/prerequisites)） |
 | 実証されている性能（条件つき） | 【二次】AWSより約70%安いとしている〔主張〕（委託報告）。独立の測定は【不明】 | 【二次】利用料を払ったアドレスは累計61。米ドル建ての利用料は2026年第1四半期から第2四半期に約41%減った（[OYM](https://buttondown.com/ownyourmind/archive/aethir-hired-its-own-biggest-holder/)、2026-09-01、単一の出所） | 【不明】 | 【二次】"8.5M daily on-chain inference requests"、"170,000 miners" は自己申告〔主張〕。収入は非公開（[Our Crypto Talk](https://ourcryptotalk.com/blog/ai-needs-private-inference-can-nesa-deliver)、2026-11-16）。第三者の監査や測定は、検索では見つからなかった |
-| 経済モデル | 【事実】担保はGPU 1基あたり 200 IO × max(1, 倍率)（H100が10、4070が0.25）。14日の待機期間がある。偽装などで没収し、1か月の再審のあと焼却する（[docs](https://io.net/docs/guides/staking/io-staking)）。【二次】上限8億のうち3億が供給者への報酬（約20年）。2026-06-11から、報酬を米ドル建ての目標で決める方式（IDE）（[CoinDesk Research](https://coindesk.com/research/the-incentive-dynamic-engine-a-new-era-for-io-net-tokenomics)、2026-06-12）。収入との比は4b.7(b) | 【事実】担保は機種ごとの値×係数（2025-12-22時点でH100が45,095 ATH、RTX 4090が6,324 ATH）。日次で30分を超える停止は利用料を没収。月次の稼働率が70%未満か、仕様の不一致なら担保の100%を没収。没収分は借り手の補償に回す（[staking](https://docs.aethir.com/aethir-cloud/aethir-cloud-host/operational-requirements-for-cloud-hosts/staking-as-cloud-host/staking-parameters.md)、[slashing](https://docs.aethir.com/aethir-cloud/aethir-cloud-host/operational-requirements-for-cloud-hosts/slashing-mechanism.md)）。計算報酬の発行の詳細は "will be released in the near future" のままである（[emissions](https://docs.aethir.com/aethir-tokenomics/compute-reward-emissions.md)） | 【事実】供給者の自由な値付け。"No earnings are guaranteed"。発行の有無は【不明】 | 【二次】mainnetは2026-05-09、トークンの発行は2026-06-24頃。当初10億、インフレ率は約8%から下限1.8%へ。【事実】供給者の担保の記載はない |
+| 経済モデル | 【事実】担保はGPU 1基あたり 200 IO × max(1, 倍率)（H100が10、4070が0.25）。14日の待機期間がある。偽装などで没収し、1か月の再審のあと焼却する（[docs](https://io.net/docs/guides/staking/io-staking)）。【二次】上限8億のうち3億が供給者への報酬（約20年）。2026-06-11から、報酬を米ドル建ての目標で決める方式（IDE）（[CoinDesk Research](https://coindesk.com/research/the-incentive-dynamic-engine-a-new-era-for-io-net-tokenomics)、2026-06-12）。収入との比は4b.7(b) | 【事実】担保は機種ごとの値×係数（2025-12-22時点でH100が45,095 ATH、RTX 4090が6,324 ATH）。日次で30分を超える停止は利用料を没収。月次の稼働率が70%未満か、仕様の不一致なら担保の100%を没収。没収分は借り手の補償に回す（[staking](https://docs.aethir.com/aethir-cloud/aethir-cloud-host/operational-requirements-for-cloud-hosts/staking-as-cloud-host/staking-parameters.md)、[slashing](https://docs.aethir.com/aethir-cloud/aethir-cloud-host/operational-requirements-for-cloud-hosts/slashing-mechanism.md)）。計算報酬の発行の詳細は "will be released in the near future" のままである（[emissions](https://docs.aethir.com/aethir-tokenomics/compute-reward-emissions.md)） | 【事実】供給者の自由な値付け。"No earnings are guaranteed"。発行の有無は【不明】 | 【二次】mainnetは2026-05-09、暗号資産トークンの発行は2026-06-24頃。当初10億、インフレ率は約8%から下限1.8%へ。【事実】供給者の担保の記載はない |
 | 本プロジェクトとの共通点 | 【推測】申告された能力を定期的に実測する。弱い機材の重みを小さくする | 【推測】供給者とは別の監視役が、稼働を外から測る。本プロジェクトの「証人」に近い | 【推測】一般の機材の持ち寄り | 【推測】最も近い。信頼できないノードへの単一モデルの分割、低い参加の下限 |
-| 本プロジェクトとの相違点 | 【推測】担保と没収が前提 | 【推測】担保と没収が前提 | 【推測】結果の検証の記載がなく、冗長性の評価も見当たらない | 【推測】主張に独立の裏づけがない。トークンは発行済み |
+| 本プロジェクトとの相違点 | 【推測】担保と没収が前提 | 【推測】担保と没収が前提 | 【推測】結果の検証の記載がなく、冗長性の評価も見当たらない | 【推測】主張に独立の裏づけがない。暗号資産トークンは発行済み |
 | 再利用できる技術 | 【提案】定期の実測で申告を確かめる方法 | 【提案】稼働率の閾値による段階的な扱い | 【提案】とくになし | 【提案】現時点では、再利用できる実測がない |
 | 本プロジェクトが新たに研究する必要のある領域 | 【推測】担保なしで、偽の供給を抑える方法 | 【推測】監視役そのものをどう信頼するか | 【推測】とくになし | 【推測】分割が不利になる条件（[01](./01-critical-assessment.md) のB）が解決された証拠はない。H-101とH-104は自分で測る |
 | 保守状況とライセンス | 【二次】2024-04に報酬目当ての偽装があった（"~1.8M fake GPUs attempting to connect"、[The Block](https://www.theblock.co/post/291315/solana-based-depin-io-net-ceo-claims-network-was-attacked-in-detailed-postmortem)、2024-04-28）。ライセンスは【不明】 | 【二次】建設の提携先の1社が、最大供給の約15%を保有または権利として持つ。焼却と可変の利用料は計画だけで、動いていない（OYM）。ライセンスは【不明】 | 【事実】2025-10以降のブログは3本で、GPUの供給者に関する記事は2024年が最後（[blog](https://blog.golem.network/)）。ライセンスは【不明】 | 【事実】ソフトウェアはベータ。分割が本番で使われている割合、没収の仕組み、ライセンスは【不明】 |
@@ -94,21 +94,21 @@
 
 | 名称 | 対象と仕組み | 検証と信頼の前提 | 経済モデルと状況 |
 |---|---|---|---|
-| Prime Intellect | 【二次】LLMトークン単位で課金する計算の市場と、学習の基盤。INTELLECT-2の推論の作業者はRTX 3090×4で足りる（[Latent Space wiki](https://latent.space/wiki/prime-intellect/)、2026-09-17時点） | 【事実】TOPLOC：中間の活性値のハッシュで、モデル、プロンプト、精度の改変を検出する。証明は32 LLMトークンあたり258バイト。"no false positives or negatives in our empirical evaluations"〔主張〕（[arXiv 2501.16007](https://arxiv.org/abs/2501.16007)、2025-01-27） | 【二次】プロトコルはtestnet上で、試験用トークンの担保と没収だけがある（[Galaxy](https://www.galaxy.com/insights/research/decentralized-ai-training)、2025-09-15）。2026-07に顧客6,000+、年換算の収入1億ドル超〔主張〕（Latent Space wiki）。トークンの発行の有無は【不明】 |
+| Prime Intellect | 【二次】LLMトークン単位で課金する計算の市場と、学習の基盤。INTELLECT-2の推論の作業者はRTX 3090×4で足りる（[Latent Space wiki](https://latent.space/wiki/prime-intellect/)、2026-09-17時点） | 【事実】TOPLOC：中間の活性値のハッシュで、モデル、プロンプト、精度の改変を検出する。証明は32 LLMトークンあたり258バイト。"no false positives or negatives in our empirical evaluations"〔主張〕（[arXiv 2501.16007](https://arxiv.org/abs/2501.16007)、2025-01-27） | 【二次】プロトコルはtestnet上で、試験用の暗号資産トークンによる担保と没収だけがある（[Galaxy](https://www.galaxy.com/insights/research/decentralized-ai-training)、2025-09-15）。2026-07に顧客6,000+、年換算の収入1億ドル超〔主張〕（Latent Space wiki）。暗号資産トークンの発行の有無は【不明】 |
 | Nous Psyche | 【事実】Solana上の調整役のもとでの分散学習。許可制のtestnetから始めた（[Nous](https://nousresearch.com/nous-psyche/)、2025-05-14） | 【事実】witnessがBloom filterでほかの参加者を検証する（偽陽性がある）。"We've developed a theoretical model for verification, but a practical implementation is still an open problem."。重点を "from provability to performance" へ移した（[Nous](https://nousresearch.com/the-next-phase-of-psyche)、2025-09-29） | 【二次】報酬の仕組みは学習の実行で使われていない（Galaxy）。2026年の状況は【不明】 |
-| Ritual | 【事実】AIの推論を1つのTEEの実行役で行い、証明をチェーンに登録する（[docs](https://docs.ritualfoundation.org/)） | 【事実】"The block builder only accepts results from registered executors with valid attestations"。重複実行をしない理由は、費用と、GPUの浮動小数点の機種差である。開始時点の実行役は許可リストによる | 【二次】mainnetとトークンの発行は2026-10-26。当初100億、上限なし、年に約5%の発行、基本手数料を焼却、airdropは0.5%（[KuCoin blog](https://www.kucoin.com/blog/ritual-mainnet-ritual-tokenomics-airdrop)、2026-10-27） |
+| Ritual | 【事実】AIの推論を1つのTEEの実行役で行い、証明をチェーンに登録する（[docs](https://docs.ritualfoundation.org/)） | 【事実】"The block builder only accepts results from registered executors with valid attestations"。重複実行をしない理由は、費用と、GPUの浮動小数点の機種差である。開始時点の実行役は許可リストによる | 【二次】mainnetと暗号資産トークンの発行は2026-10-26。当初100億、上限なし、年に約5%の発行、基本手数料を焼却、airdropは0.5%（[KuCoin blog](https://www.kucoin.com/blog/ritual-mainnet-ritual-tokenomics-airdrop)、2026-10-27） |
 | Hyperbolic | 【事実】PoSP：抜き取りとゲーム理論による検証（[arXiv 2405.00295](https://arxiv.org/abs/2405.00295)、v3は2025-05-31） | 【事実】"Our protocol has a pure strategy Nash Equilibrium, compelling rational participants to act honestly"。参加者が合理的であることが前提で、abstractに結託への対策と実装の証拠はない | 2026年の状況は【不明】 |
 | Cocoon（TON） | 【事実】"enables running AI models in trusted execution environments, while earning TON cryptocurrency for compute services"（[GitHub](https://github.com/TelegramMessenger/cocoon)） | 【事実】VMイメージのチェックサムを再現できる | 開始日と利用量は【不明】 |
-| Ambient | 【二次】推論を仕事とするPoWのチェーン（[Crypto Briefing](https://cryptobriefing.com/ambient-layer-1-blockchain-ai-inference/)、2026-09-04） | 【二次】Proof of Logits | 【二次】トークンなし。"134 billion tokens" を提供した〔主張〕 |
+| Ambient | 【二次】推論を仕事とするPoWのチェーン（[Crypto Briefing](https://cryptobriefing.com/ambient-layer-1-blockchain-ai-inference/)、2026-09-04） | 【二次】Proof of Logits | 【二次】暗号資産トークンなし。"134 billion tokens" を提供した〔主張〕 |
 | Grass | 【二次】利用者が帯域を貸し、公開Webの収集に使われる。AIの計算ではない（[Weiss Ratings](https://weissratings.com/en/weiss-crypto-daily/this-ai-crypto-is-making-millions-here-s-the-catch)、2026-10-06） | — | 【二次】報酬はUSDCで、GRASSの保有は受給の条件ではない。報告された収入は計3,210万ドル（2025-03-14〜2026年上期）〔主張〕。監査ではない。収入とGRASSの需要を結ぶ仕組みは不明確とされる |
 | Acurast | 【事実】スマートフォンのTEE、証明サービス、評判の仕組み（[arXiv 2503.15654](https://arxiv.org/abs/2503.15654)、v2は2026-01-08） | 同左 | 【事実】abstractにAIの性能の測定値はない。台数と収入は【不明】 |
-| Gradient（Parallax） | 【事実】層を異種のGPUとMac（MLX、vLLM、SGLang）に割り当てるパイプライン並列。Apache-2.0（[GitHub](https://github.com/gradientHQ/parallax)） | 【事実】検証、信頼の前提、トークンの記載はない。"real volunteer nodes" で評価し、信頼できないノードは扱わない〔主張〕（[arXiv 2509.26182](https://arxiv.org/abs/2509.26182)、2025-09-30） | なし |
-| Inference.net（旧Kuzco） | — | — | 【事実】devnetの文書は、HTTP 301でSNSのアカウントへ転送される（2026-11-30に観測、[devnet docs](https://docs.devnet.inference.net/epoch-3/staking)）。ポイントがトークンにならなかったとされる件は【不明】 |
-| Pluralis、Fortytwo、Templar | 【二次】Pluralisは8Bのモデルを、4大陸の家庭用GPU（80 Mb/sの家庭回線）で学習した。Fortytwoは小さいモデル群による推論で、分割ではない。Templarはデータ並列の学習（Galaxy） | — | 【二次】Pluralisは所有と収益の分配が未定義。学習の網でトークン報酬とチェーン上の没収が動いていたのはTemplarだけで、その後Bittensorを離れた |
+| Gradient（Parallax） | 【事実】層を異種のGPUとMac（MLX、vLLM、SGLang）に割り当てるパイプライン並列。Apache-2.0（[GitHub](https://github.com/gradientHQ/parallax)） | 【事実】検証、信頼の前提、暗号資産トークンの記載はない。"real volunteer nodes" で評価し、信頼できないノードは扱わない〔主張〕（[arXiv 2509.26182](https://arxiv.org/abs/2509.26182)、2025-09-30） | なし |
+| Inference.net（旧Kuzco） | — | — | 【事実】devnetの文書は、HTTP 301でSNSのアカウントへ転送される（2026-11-30に観測、[devnet docs](https://docs.devnet.inference.net/epoch-3/staking)）。ポイントが暗号資産トークンにならなかったとされる件は【不明】 |
+| Pluralis、Fortytwo、Templar | 【二次】Pluralisは8Bのモデルを、4大陸の家庭用GPU（80 Mb/sの家庭回線）で学習した。Fortytwoは小さいモデル群による推論で、分割ではない。Templarはデータ並列の学習（Galaxy） | — | 【二次】Pluralisは所有と収益の分配が未定義。学習の網で暗号資産トークンによる報酬とチェーン上の没収が動いていたのはTemplarだけで、その後Bittensorを離れた |
 
 - 【事実】Chutes、Ritual、Cocoon、io.net、Akash、Renderは、1台（1つのTEE）でモデル全体を動かす。
-- 【推測】信頼できないノードの間での層の分割、トークンによる報酬、独立の検証の3つを満たす本番の網は、確認できなかった。トークンつきで単一モデルの分割の本番稼働を主張しているのはNesaだけである。
-- 【二次】査読つきの文献レビューは、トークン経済の成果を定量的に検証した研究がほとんどないと指摘している。価格の下落、供給者の離脱、需要の減少が連鎖する "death spiral" と、需要側の制約を挙げ、報酬を法定通貨建てで固定する提案を紹介している（[Frontiers in Blockchain](https://www.frontiersin.org/journals/blockchain/articles/10.3389/fbloc.2025.1644115/full)、2026-03-09）。
+- 【推測】信頼できないノードの間での層の分割、暗号資産トークンによる報酬、独立の検証の3つを満たす本番の網は、確認できなかった。暗号資産トークンつきで単一モデルの分割の本番稼働を主張しているのはNesaだけである。
+- 【二次】査読つきの文献レビューは、暗号資産トークンを使った経済設計の成果を定量的に検証した研究がほとんどないと指摘している。価格の下落、供給者の離脱、需要の減少が連鎖する "death spiral" と、需要側の制約を挙げ、報酬を法定通貨建てで固定する提案を紹介している（[Frontiers in Blockchain](https://www.frontiersin.org/journals/blockchain/articles/10.3389/fbloc.2025.1644115/full)、2026-03-09）。
 
 ## 4b.2 ストレージ網
 
@@ -122,7 +122,7 @@
 | 経済モデル | 【事実】発行の30%は時間で減衰し、70%は網の容量に連動する（baseline minting。基準線は2.5 EiBから始まり、年率100%で伸びる。式は下）。報酬の重みは、容量×品質の倍率で決まる。倍率は、空の容量が1倍、通常の取引が1倍、認証された顧客の取引が10倍。空の容量と通常の取引を同率にする理由は "to make self dealing irrational"。認証は "a layer of social trust" と明記されている（[Sector Quality](https://spec.filecoin.io/#section-systems.filecoin_mining.sector.sector-quality)）。【事実】担保と罰：障害中は1日ごとに「2.14 days worth of block reward」（初日は猶予）、検出されたときは1.5日分、42日続くと強制終了、終了の手数料は90日分が上限。合意に対する違反は "loss of all pledge collateral" と停止で、通報者に報奨が出る。報酬は180日かけて線形に確定し、担保を兼ねる（[Sector Faults](https://spec.filecoin.io/#section-systems.filecoin_mining.sector.sector-faults)） |
 | 本プロジェクトとの共通点 | 【推測】「1回だけ保存して複数分の報酬を得る」不正は、本プロジェクトの「1台を複数に見せかける」不正と同じ形をしている。保持と配信を分けている点は、[01](./01-critical-assessment.md) のDの区別と重なる |
 | 本プロジェクトとの相違点 | 【推測】守る対象は、ほかに複製のない利用者のデータである。本プロジェクトの重みは公開されていて取り直せるので、保持の証明に大きな仕組みを割く理由は薄い。担保が前提である |
-| 再利用できる技術 | 【提案】発行を網の成長に連動させる型。報酬の確定を遅らせて担保の代わりにする方法（EXP-08bのE3にあたる）。大きな倍率を、検証できない属性に掛けないという教訓 |
+| 再利用できる技術 | 【提案】発行を網の成長に連動させる型。報酬の確定を遅らせて担保の代わりにする方法（EXP-08b-3のEP-3にあたる）。大きな倍率を、検証できない属性に掛けないという教訓 |
 | 本プロジェクトが新たに研究する必要のある領域 | 【推測】「すぐ応答できる状態」の証明。Filecoinは配信を合意の層で証明していない。本プロジェクトで価値の中心になるのはこちらである（RQ3、H-301） |
 | 保守状況とライセンス | 【事実】仕様書は2026-11-30に取得した。その後の改定で値が変わっている可能性があり、現行値は【不明】。ライセンスは【不明】 |
 
@@ -283,17 +283,33 @@ expected_base_fee_per_gas = parent_base_fee_per_gas + base_fee_per_gas_delta    
 
 ### Bitcoin
 
-依頼文はBitcoinを参照先に挙げているが、今回の調査ではBitcoinの一次資料を開いていない。
+この節の出典は、2026年12月1日に開いて確認した。原論文（[Nakamoto, "Bitcoin: A Peer-to-Peer Electronic Cash System"](https://bitcoin.org/bitcoin.pdf)。PDFに日付の記載はない）、Bitcoin Coreのソース（GitHubのmasterブランチ。[chainparams.cpp](https://raw.githubusercontent.com/bitcoin/bitcoin/master/src/kernel/chainparams.cpp)、[validation.cpp](https://raw.githubusercontent.com/bitcoin/bitcoin/master/src/validation.cpp)、[pow.cpp](https://raw.githubusercontent.com/bitcoin/bitcoin/master/src/pow.cpp)、[params.h](https://raw.githubusercontent.com/bitcoin/bitcoin/master/src/consensus/params.h)、[amount.h](https://raw.githubusercontent.com/bitcoin/bitcoin/master/src/consensus/amount.h)）、開発者向けの文書（[Developer Guide: Block Chain](https://developer.bitcoin.org/devguide/block_chain.html)）、公式のFAQ（[bitcoin.org FAQ](https://bitcoin.org/en/faq)）である。原論文には、総量、半減の周期、難易度の調整の周期の数値はない。数値はすべてソースと公式の文書による。
 
-| 事項 | 確認状態 |
+| 項目 | 内容 |
 |---|---|
-| 発行の半減の周期と、発行の総量 | 【不明】一次資料を開いていない。調査メモには記憶に基づく覚え書きがあるが、確認していないので本書では使わない |
-| 難易度の調整の周期と式 | 【不明】同上 |
-| 採掘の集中、採算、離脱の実績 | 【不明】調べていない |
-| Bitcoinの報酬を扱った理論（Babaioff ら "On Bitcoin and Red Balloons"） | 【不明】冒頭を見ただけで、主張は確認していない |
+| 解決しようとしている問題 | 【事実】信頼できる第三者なしに、二重支払いを防ぐこと。"the main benefits are lost if a trusted third party is still required to prevent double-spending. We propose a solution to the double-spending problem using a peer-to-peer network."（原論文、Abstract）。あわせて、身元の分からない参加者の間で、多数決の重みをどう決めるか。"If the majority were based on one-IP-address-one-vote, it could be subverted by anyone able to allocate many IPs. Proof-of-work is essentially one-CPU-one-vote."（原論文 §4） |
+| 技術的なアーキテクチャ | 【事実】取引をハッシュに基づくproof-of-workの鎖に記録し、仕事が最も多く積まれた最長の鎖を正とする。"As long as a majority of CPU power is controlled by nodes that are not cooperating to attack the network, they'll generate the longest chain and outpace attackers"（Abstract）。ノードは身元を示さない（"They do not need to be identified"、§12）。【事実】難易度について、原論文は "the proof-of-work difficulty is determined by a moving average targeting an average number of blocks per hour. If they're generated too fast, the difficulty increases" と書くだけで、周期の数値はない（§4）。【事実】Bitcoin Coreでは、ブロックの目標の間隔が10分（`nPowTargetSpacing = 10 * 60`）、調整の期間が2週間（`nPowTargetTimespan = 14 * 24 * 60 * 60`）で（chainparams.cpp）、調整の間隔は両者の比、すなわち2,016ブロックである（params.hの `DifficultyAdjustmentInterval()`）。新しい目標値は、直前の目標値×実際にかかった時間÷2週間で、実際にかかった時間は2週間の1/4から4倍の範囲に切り詰める（pow.cpp。式は下）。【事実】開発者向けの文書は、1回の調整で難易度は最大300%上がり、最大75%下がるとする。実装の off-by-one により、2,016ブロックごとの更新に2,015ブロック分の時刻しか使っていない、とも注記している（Developer Guide） |
+| 実証されている性能（条件つき） | 【事実】原論文が示すのは理論上の主張で、遅い攻撃者が追いつく確率は、後続のブロックが加わるにつれて指数的に下がるとする（§4）。【事実】公式のFAQは、ブロックは平均で約10分ごとに加わるが、発見は確率的で "there is no guaranteed minimum or maximum delay" としている。また、初期はCPUで採掘できたが、現在採算が合うのは専用の機材だけだとしている（FAQ）。どちらも公式の説明で、独立の実測ではない。採掘の集中、採算、採掘者の離脱、処理能力の実測は【不明】（調べていない） |
+| 経済モデル | 【事実】各ブロックの最初の取引が、ブロックの作成者に新しい硬貨を与える。"This adds an incentive for nodes to support the network, and provides a way to initially distribute coins into circulation, since there is no central authority to issue them"。費やされるのは "CPU time and electricity" である。報酬は取引の手数料でも賄い、"Once a predetermined number of coins have entered circulation, the incentive can transition entirely to transaction fees and be completely inflation free"（原論文 §6）。【事実】Bitcoin Coreでは、1ブロックの発行額（subsidy）は50 BTCから始まり、`nSubsidyHalvingInterval = 210000` ブロックごとに半分になる。半減が64回に達すると0にする。コードの注記は "Subsidy is cut in half every 210,000 blocks which will occur approximately every 4 years" である（validation.cppの `GetBlockSubsidy`、chainparams.cpp）。【事実】総量について、公式のFAQは "only 21 million bitcoins will ever be created"、"issuance halts completely with a total of 21 million bitcoins in existence" と書く。一方、Bitcoin Coreの `MAX_MONEY`（21,000,000 BTC）は、注記によれば "*not* the total money supply, which in Bitcoin currently happens to be less than 21,000,000 BTC for various reasons, but rather a sanity check" である（amount.h）。【事実】ブロックの報酬は、発行額と、そのブロックに含めた取引の手数料からなる。発行を受け取る取引の出力は、100ブロックの間は使えない（Developer Guide）。【推測】発行の総和は 210,000 × 50 ×（1 + 1/2 + 1/4 + …）で、2,100万をわずかに下回る（satoshi単位の整数の右シフトで端数が切り捨てられるため） |
+| 本プロジェクトとの共通点 | 【推測】身元を確かめない網で、名義の水増し（Sybil）に、名義の数ではなく資源の量で重みづけることで対処している。IPアドレスによる多数決を退けた理由（§4）は、IPアドレスの前半という安い目印に頼るStorjやSiaの規則の弱さ（4b.2）と同じ問題を指している。報酬を、登録や存在ではなく、検証できる仕事の証拠に結びつけている（4b.8の示唆1、2と同じ方向）。担保を取らない |
+| 本プロジェクトとの相違点 | 【推測】(1) 合意形成と貢献の測定を、1つの仕組みで行っている。proof-of-workは、鎖の順序を決める票であると同時に、報酬を受け取る資格の証拠でもある。本プロジェクトは、両者を別の問題として扱う方針である（[01](./01-critical-assessment.md) の1.5節）。(2) 計算はそれ自体が有用な仕事ではない。ハッシュの探索が役立つのは、記録を書き換える費用を高くすることだけで、計算の結果はほかに使われない。本プロジェクトが報いる対象は、推論の処理、待機、保持のように、利用者に役立つ仕事である。(3) 発行は、需要と無関係に、ブロックの数（つまり時間）だけで減っていく。利用率や網の規模に応じて単価を動かす本プロジェクトの候補（H-503、H-505）とは考え方が逆である。(4) 報酬は、各ブロックで作成者1者に全額が入る。期待値では計算量に比例するが、限界貢献や冗長性への寄与は扱わない。偽装を抑えているのは担保ではなく、電力と機材の費用である |
+| 再利用できる技術 | 【提案】難易度の調整は、供給の側の自動調整の例である。参加する計算量が増減しても目標の間隔（10分）を保つように、仕事1単位あたりの難しさを、一定の期間の実績と目標の比で直し、1回の変化の幅を切り詰める。本プロジェクトの単価の調整（EXP-08b-2の「利用率への比例制御」）の比較対象になる。ただし、Bitcoinが保つのはブロックの間隔であって、需要に対する供給の量ではない。発行の予定を規則として公開し、いつ、いくら出るかを誰でも計算できるようにする書き方は、報酬の予測しやすさ（EXP-08b-2の測定項目）の参照になる |
+| 本プロジェクトが新たに研究する必要のある領域 | 【推測】合意形成と切り離した貢献の測定。Bitcoinは、仕事の証拠を「誰でも安く検証でき、偽造の費用が高い」ハッシュの探索に限ることで、測定の問題を解いた。推論のような有用な仕事では、結果の検証が安くないので、この解き方はそのままは使えない（RQ9、H-901）。需要に連動した発行や単価の決め方（Bitcoinは時間に連動させた）。家庭の機材の扱い：採算が合うのは専用の機材だけだという公式の説明は、費用で貢献を測る仕組みのもとで、汎用の機材による参加が残らなかった例として読める |
+| 保守状況とライセンス | 【事実】Bitcoin Coreのソースの冒頭には "Distributed under the MIT software license" とある（pow.cppほか）。本書の値は、2026年12月1日時点のmasterブランチで確認した。開発の頻度、仕様の改定の手続き（BIP）、過去の改定の経緯は【不明】（調べていない） |
 
-- 【事実】関連して確認できたのは、ブロック報酬の配分の規則を公理から特徴づけた研究（Chenら、4b.6.2）と、半減型の発行を採るほかの網の仕様（Bittensor、HeliumのHIP 20）である。どちらも、Bitcoinの仕様そのものの確認ではない。
-- 【提案】Bitcoinを設計の参照に使う前に、仕様の一次資料を開く。それまでは、発行の逓減や調整の参照には、確認済みのEthereum、Filecoin、Heliumの仕様を使う。
+発行額と難易度の調整（validation.cpp、params.h、pow.cpp。原典の表記を要約。目標値が小さいほど、ブロックを作る難易度は高い）：
+
+```
+halvings = nHeight / nSubsidyHalvingInterval          # nSubsidyHalvingInterval = 210000
+nSubsidy = (halvings >= 64) ? 0 : (50 * COIN) >> halvings
+DifficultyAdjustmentInterval = nPowTargetTimespan / nPowTargetSpacing   # (14*24*60*60)/(10*60) = 2016
+nActualTimespan = clamp(t_last − t_first, nPowTargetTimespan/4, nPowTargetTimespan*4)
+bnNew = min(bnOld * nActualTimespan / nPowTargetTimespan, powLimit)
+```
+
+- 【推測】Chenらの結果（4b.6.2）との関係：報酬は各ブロックで総取りだが、ハッシュの試行が当たる確率は試行の回数に比例するので（Developer Guideは "Bitcoin assumes a linear probability" と書く）、期待値では比例配分になり、名義を分けても期待値は変わらない。これは、貢献が1種類の量（ハッシュの試行）で、安く検証できる場合の例である。本プロジェクトの貢献は、種類が複数で、検証に費用がかかる。
+- 【事実】公式のFAQは、初期の参加者への偏りについて "it is hard to imagine how it could be less biased towards early adopters" と書いている〔主張〕。【推測】時間で減る発行は、構造上、早く参加した者に厚く払う形である。ただし、難易度も参加の総量で変わるので、計算1単位あたりの受取額は、参加の時期と総量の両方で決まる。初期参加者の扱い（EXP-08b-3のEP-0〜EP-4）の比較では、EP-1（参加日による倍率の逓減）に近い、時間に連動する逓減の一例として扱える。
+- 【不明】Bitcoinの報酬を扱った理論（Babaioff ら "On Bitcoin and Red Balloons"）は、冒頭を見ただけで、主張は確認していない。
 
 ## 4b.6 理論
 
@@ -364,7 +380,7 @@ expected_base_fee_per_gas = parent_base_fee_per_gas + base_fee_per_gas_delta    
 | 分野全体 | 2025年のチェーン上の収入は約7,200万ドル、資金調達は約10億ドル（[Decrypt](https://decrypt.co/356349/depin-tokens-lag-but-revenues-rise-as-sector-shifts-to-fundamentals)、[Cointelegraph](https://cointelegraph.com/news/depin-revenues-grow-despite-token-losses)、2026-01-29。Messariの報告を引用） | 【二次】 |
 | Aethir、Filecoin、Golem、Nesa | 【不明】 | — |
 
-【推測】開いた資料の範囲では、計算系の網の顧客からの収入は、発行の数%〜2割程度である。価格は大手クラウドの定価より安いが、トークンを持たない市場（Vast.ai、RunPod）と同じ水準なので、安さをトークンの効果とは言えない。
+【推測】開いた資料の範囲では、計算系の網の顧客からの収入は、発行の数%〜2割程度である。価格は大手クラウドの定価より安いが、暗号資産トークンを持たない市場（Vast.ai、RunPod）と同じ水準なので、安さを暗号資産トークンの効果とは言えない。
 
 ### (c) 参加の下限と、低性能の機材の扱い
 
@@ -394,6 +410,7 @@ expected_base_fee_per_gas = parent_base_fee_per_gas + base_fee_per_gas_delta    
 | Helium | 【事実】焼却した分を上限つきで再発行する（HIP 20）。2026年からは通信量に比例する報酬と補填（HIP 149） | 【事実】2026年第3四半期の発行は、大半が補填である |
 | Filecoin | 【事実】累積の容量に連動する。需要ではなく、供給の成長である | 【不明】 |
 | Ethereum | 【事実】使用量が目標を超えると基本手数料を上げる。個別の報酬を総量の平方根で割る | 今回は実績を調べていない【不明】 |
+| Bitcoin | 【事実】2,016ブロックごとに、実際にかかった時間と2週間の比で難易度を直す（1回の幅は1/4〜4倍に切り詰める）。発行額は210,000ブロックごとに半分になり、需要には連動しない（4b.5） | 今回は実績を調べていない【不明】。【推測】調整されるのはブロックの間隔で、報酬の額ではない |
 | Chutes、Golem | 【事実】7日間の計算時間に比例。供給者の自由な値付け | 【不明】 |
 
 【推測】報酬を米ドル建てで安定させる設計へ寄っている。ただし、原資が顧客からの収入でない限り、発行を増やして賄うだけになる。需要に応じて報酬が自動で調整され、均衡したことを示す独立の証拠はない。
@@ -406,7 +423,7 @@ expected_base_fee_per_gas = parent_base_fee_per_gas + base_fee_per_gas_delta    
 | io.net | 【二次】旧方式は、年12.6%から逓減する固定の予定表 | 【二次】2024-04に約180万台の偽のGPUが接続を試みた。2026-06に米ドル建ての目標へ変更 |
 | Aethir | 【二次】報酬が初期に厚いと明記している（[調査メモ](./research-notes/decentralized_compute_ai_networks.md) 4章。出典のページは特定されていない） | 【二次】提携先の1社が最大供給の約15%を持つ |
 | Bittensor | 【事実】半減型の発行 | 【事実】報酬は担保に強く左右される。【二次】67のサブネットが供給者向けの報酬の99%以上を焼却。サブネットの7日間の取引高の3分の1超が上位20の保有者。サブネット運営者の1つ（Covenant AI）が離脱 |
-| Gensyn | 【事実】testnetの参加度に応じた販売のbonus。【二次】mainnetの7日後にトークンを発行 | 【不明】 |
+| Gensyn | 【事実】testnetの参加度に応じた販売のbonus。【二次】mainnetの7日後に暗号資産トークンを発行 | 【不明】 |
 | Ritual、Nesa | 【二次】RitualはInfernetのノード運営者などにairdrop 0.5%、mainnetと同日に発行。Nesaはmainnetの約6週間後に発行 | 【不明】 |
 | Helium | 【事実】2年ごとの半減 | 【事実】偽装との応酬のあとPoCを廃止し、実効の上限を引き上げた |
 | Filecoin、Storj | 【事実】Filecoinは発行の30%が時間で減衰し、報酬は180日かけて確定する。Storjは逆に、最初の9か月の報酬の一部を留保する | 【不明】 |
@@ -426,13 +443,13 @@ expected_base_fee_per_gas = parent_base_fee_per_gas + base_fee_per_gas_delta    
 
 ## 4b.8 本プロジェクトの報酬設計への示唆
 
-以下はすべて【提案】である。採否は [08](./08-reward-roadmap.md) で扱う。先例があることは、その設計が本プロジェクトで成り立つことを意味しない。先例の多くは担保とトークンを前提にしており、本プロジェクトの現段階はどちらも持たない【方針】。
+以下はすべて【提案】である。採否は [08](./08-reward-roadmap.md) で扱う。先例があることは、その設計が本プロジェクトで成り立つことを意味しない。先例の多くは担保と暗号資産トークンを前提にしており、本プロジェクトの現段階はどちらも持たない【方針】。
 
 | # | 示唆 | 根拠にした事実 | 限界と、不利な証拠 | 検証 |
 |---|---|---|---|---|
 | 1 | 接続や登録には払わない | io.netの偽のGPU（4b.1）。Heliumの "pays for existing rather than for serving subscribers"（4b.4） | 待機（ウォーム）への報酬は、存在への報酬と区別しにくい。冗長性を優先する【方針】と緊張する。待機の報酬は、抜き打ちの要求に応答できたことに結びつける必要がある | EXP-06、EXP-08b |
 | 2 | 申告ではなく、実証された貢献に払う | BOINCの "PFC(J) is not reliable"、io.netの毎時の実測、Heliumの通信記録の条件（4b.3、4b.1、4b.4） | 実測にも費用がかかる（io.netは1時間に最大15分）。採点を検証者に委ねると、担保の大きさが結果を左右した（Bittensor）。検査のときだけ応答する回避の可能性は確認できていない | H-901、EXP-08b |
-| 3 | 需要側は換金できないクレジット、供給側の報酬は安定した単位で表す | AkashのACT、RenderのCredits、GrassのUSDC、Saladの米ドル、io.netのIDE（4b.1、4b.7(d)） | 原資が顧客からの収入でなければ、発行で賄うだけになる。均衡した実績はない。トークンを持たない本プロジェクトでは、安定した単位は利用権になり、偏在の問題が残る | H-602、EXP-08b |
+| 3 | 需要側は換金できないクレジット、供給側の報酬は安定した単位で表す | AkashのACT、RenderのCredits、GrassのUSDC、Saladの米ドル、io.netのIDE（4b.1、4b.7(d)） | 原資が顧客からの収入でなければ、発行で賄うだけになる。均衡した実績はない。暗号資産トークンを持たない本プロジェクトでは、安定した単位は利用権になり、偏在の問題が残る | H-602、EXP-08b |
 | 4 | 同じネットワーク上のノードを独立と数えない | StorjとSiaの規則（4b.2） | VPNで回避でき、検出は難しいとされる。抑止力は回避の費用だけである。位置の測定の誤差は数十kmある（4b.6.3）。同じ回線の後ろにある家庭内の複数台は1つに束ねられるが、これは「まとまり」を参加の単位にする案（[01](./01-critical-assessment.md) のB）と整合する | H-502、EXP-08b |
 | 5 | 発行を網の成長に連動させる | Filecoinのbaseline minting（4b.2） | 連動する先は容量で、有用性ではない。有用性を倍率で補った結果、倍率が悪用された。実績の評価は確認できていない | H-503、EXP-08b |
 | 6 | 総量が増えるほど単価が下がる曲線を使う | Ethereumの発行の式（4b.5）。ChenらのTheorem 2（4b.6.2） | 参加者がリスク回避的なら、両立する非零の規則はない（Theorem 3）。貢献が1種類の量である場合の結果である。個人や場所の単位の逓減は、分割や移動で回避された（Helium） | H-503、RQ4 |
@@ -453,8 +470,8 @@ expected_base_fee_per_gas = parent_base_fee_per_gas + base_fee_per_gas_delta    
 
 調査は利用上限で打ち切った。次の事項は、本書で事実として使っていない。
 
-- **シミュレーション基盤**：トークン経済や報酬規則のシミュレーションに使う既存の基盤は、名称の候補が調査メモにあるだけで、保守状況も、戦略的に振る舞う参加者のモデルへの適性も、一切確認していない。EXP-08bの道具は、別に調べてから選ぶ必要がある。
-- **Bitcoin**：半減と難易度の調整の仕様、採掘の集中や採算の実績。
+- **シミュレーション基盤**：暗号資産トークンの経済設計や報酬規則のシミュレーションに使う既存の基盤は、名称の候補が調査メモにあるだけで、保守状況も、戦略的に振る舞う参加者のモデルへの適性も、一切確認していない。EXP-08bの道具は、別に調べてから選ぶ必要がある。
+- **Bitcoin**：採掘の集中、採算、採掘者の離脱の実績。仕様の改定の手続き（BIP）と過去の改定の経緯。Babaioff らの論文の主張。
 - **Messariの原典**：分野全体の報告と、Akash、Filecoinの四半期報告。
 - **Filecoin**：2026年の容量と利用率、検索の成功率の実測、検査のときだけ応答する回避の実態、仕様書以降の担保と手数料の変更、新しい保持証明の方式、研究班の文書の発行日。
 - **Storj、Sia、Arweave**：/24の回避がどの程度広がっているか。Siaの符号の構成。Arweaveの新しい仕様と2026年の稼働状況。

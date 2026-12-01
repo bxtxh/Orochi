@@ -84,7 +84,7 @@ orochi/
 │   ├── valuation/             #   貢献と冗長性の評価関数（定義、性質、反例）
 │   ├── reward/                #   原資、総量、配分、調整の設計案
 │   ├── participant/           #   参加者側の採算（電気代、通信費、消耗）
-│   ├── tokenomics/            #   トークン化する場合の検討（当面は検討のみ）
+│   ├── tokenomics/            #   譲渡できるトークンを出す場合の検討（当面は検討のみ）
 │   └── simulation/            #   シミュレーションの再利用コード
 ├── business/                  # 事業仮説の台帳と検証
 │   ├── hypotheses/            #   BH-xnn.md
@@ -135,7 +135,7 @@ orochi/
 | 評価関数の定義と数式 | `economics/valuation/redundancy.md` |
 | 「この関数で配置が改善する」という仮説 | `research/hypotheses/H-501.md` |
 | シミュレーションのコード | `economics/simulation/` |
-| シミュレーションの実行と結果 | `experiments/EXP-08-reward-simulation/` |
+| シミュレーションの実行と結果 | `experiments/EXP-08b-1-allocation/` |
 | 確定した知見 | `research/findings/F-0xx.md` |
 | それを受けた採用判断 | `decisions/DEC-00xx.md` |
 
@@ -160,11 +160,11 @@ orochi/
 ```yaml
 ---
 id: H-102
-title: 遅いノードを推論の経路に加えると、スループットはそのノードに律速される
+title: 遅いノードを推論の経路に加えると、処理量はそのノードの処理率に律速される
 type: hypothesis
 rq: RQ-1
 status: registered
-tested_by: [EXP-02, EXP-05]
+tested_by: [EXP-02]
 depends_on: [H-101]
 registered: 2026-12-10
 ---
@@ -174,7 +174,7 @@ registered: 2026-12-10
 - 逆方向の一覧（この仮説を検証した実験はどれか、など）は手で維持せず、ツールで生成する。ツールができるまでは各ディレクトリの `README.md` に小さな表を手で置く。
 - IDは名前であり、意味を持たせすぎない。仮説を別のRQに付け替えてもIDは変えず、`rq` だけを直す。
 
-雛形は [appendix/templates/](./appendix/templates/) に草案を置いた。採用後は、書く場所の隣（各ディレクトリの `_template.md`）に移す。
+雛形は [appendix/templates/](./appendix/templates/) に草案を置いた（研究課題 `RQ.md`、仮説 `H.md`、実験計画 `EXP-protocol.md`、知見 `F.md`、決定 `DEC.md`、事業仮説 `BH.md`、聞き取りの記録 `INT.md`、出典メモ `source-note.md`、実行記録 `manifest.json`）。採用後は、書く場所の隣（各ディレクトリの `_template.md`）に移す。
 
 ## 10.6 ご要望の仕組みへの対応
 
@@ -260,7 +260,7 @@ registered: 2026-12-10
 - 【事実】GitHubは50MiBを超えるファイルに警告を出し、100MiBを超えるファイルを拒否する（[GitHub Docs](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)）。
 - 【未決】Git LFSやDVCの導入は、最初の実験が上の方針を超えた時点で決める。初日には入れない。DVCは2025年11月にlakeFSが取得し、オープンソースとして継続すると発表されている（【事実、当事者の発表】[lakeFS](https://lakefs.io/blog/lakefs-acquires-dvc/)）。Git LFSの無料枠は今回確認できていない（【不明】）。
 
-**個人データ。** 初期実験は自分の機材だけで閉じているので、個人データは発生しない。外部の参加者が加わる段階では、参加者のデータをこのリポジトリに入れず、置き場と同意の取り方を先に `governance/safety-and-consent/` で決める。
+**個人データ。** 初期実験は自分の機材だけで閉じているので、個人データは発生しない。聞き取りの記録は実験データとは別に扱い、10.10節の規則による。外部の参加者が加わる段階では、参加者のデータをこのリポジトリに入れず、置き場と同意の取り方を先に `governance/safety-and-consent/` で決める。
 
 ## 10.8 出典管理
 
@@ -293,7 +293,7 @@ registered: 2026-12-10
 
 どちらに決めても困らないよう、次を最初から守ることを提案する。
 
-- 聞き取りの原本（氏名、所属、連絡先を含むもの）はリポジトリに入れない。入れるのは匿名化した要約（`INT-nnn`）だけにする。
+- 聞き取りの原本（氏名、所属、連絡先を含むもの）はリポジトリに入れない。入れるのは匿名化した要約（`INT-nnn`）だけにする。要約には、匿名化を確かめた人と日付を残す（雛形は [INT.md](./appendix/templates/INT.md)、同意の説明文の草案は [appendix/interview-consent.draft.md](./appendix/interview-consent.draft.md)）。
 - 法制度メモには、専門家の確認を受けていない旨を明記する。
 - 認証情報、APIキー、機器の識別子は入れない。
 
@@ -307,8 +307,8 @@ registered: 2026-12-10
 | EXP-00の開始時 | `experiments/EXP-00-…/`、`engineering/harness/`、`research/methodology/` |
 | EXP-03の開始時 | `engineering/firmware/` |
 | 評価関数の検討開始時 | `economics/valuation/` `economics/simulation/` |
-| 聞き取りの開始時 | `business/hypotheses/` `business/customer-discovery/` |
-| 外部の参加者や資金が関わる前 | `governance/legal/` `governance/safety-and-consent/` |
+| 聞き取りの開始時 | `business/hypotheses/` `business/customer-discovery/`、`governance/safety-and-consent/` の最小版（聞き取りの同意の説明文と、記録の方針。草案は [appendix/interview-consent.draft.md](./appendix/interview-consent.draft.md)） |
+| 外部の参加者や資金が関わる前 | `governance/legal/`、`governance/safety-and-consent/` の残り（参加者の同意、データ保護、安全な運用） |
 | IDが50件を超えるか、リンク切れが初めて起きたとき | `tools/` とCI |
 
 今回の提案パッケージ自体は `proposals/0001-initial-design/` に置いている。採用後は、内容を上の正本の場所へ分解して移し、このパッケージは経緯の記録として残す。
